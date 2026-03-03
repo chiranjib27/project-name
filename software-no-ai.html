@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Software Projects (No AI)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --text-main: #f8fafc;
+            --primary: #10b981;
+            --card-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 2rem;
+            left: 2rem;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 1.2rem;
+            opacity: 0.7;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            opacity: 1;
+            color: var(--primary);
+        }
+
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .project-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-left: 4px solid var(--primary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .project-card:hover {
+            transform: translateX(5px);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .project-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .project-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .project-link:hover {
+            text-decoration: underline;
+        }
+
+        .project-desc {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.5;
+        }
+
+        /* Form Area */
+        .add-project {
+            width: 100%;
+            max-width: 800px;
+            margin-top: 3rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        .add-project h3 {
+            margin-top: 0;
+            color: var(--primary);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        input,
+        textarea {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.8rem;
+            border-radius: 6px;
+            color: white;
+            font-family: inherit;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #059669;
+        }
+    </style>
+</head>
+
+<body>
+
+    <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Home</a>
+
+    <header>
+        <h1>Software (Manual)</h1>
+        <p>A collection of software projects built entirely by hand without AI assistance.</p>
+    </header>
+
+    <div class="project-list" id="list">
+        <!-- JS will populate -->
+    </div>
+
+    <div class="add-project">
+        <h3><i class="fas fa-plus"></i> Add New Project</h3>
+        <form id="add-form">
+            <div class="form-group">
+                <label>Project Title</label>
+                <input type="text" id="p-title" required>
+            </div>
+            <div class="form-group">
+                <label>Project Link / URL</label>
+                <input type="url" id="p-link" required>
+            </div>
+            <div class="form-group">
+                <label>Description (What type of project is it?)</label>
+                <textarea id="p-desc" rows="3" required></textarea>
+            </div>
+            <button type="submit">Save Project</button>
+        </form>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'portfolio_software_no_ai';
+        let projects = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+        function renderProjects() {
+            const list = document.getElementById('list');
+            list.innerHTML = '';
+
+            if (projects.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #64748b;">No projects tracked here yet.</p>';
+                return;
+            }
+
+            projects.forEach((p, i) => {
+                const card = document.createElement('div');
+                card.className = 'project-card';
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between;">
+                        <div class="project-title">${p.title}</div>
+                        <i class="fas fa-trash" style="cursor: pointer; color: #ef4444;" onclick="deleteP(${i})"></i>
+                    </div>
+                    <a href="${p.link}" target="_blank" class="project-link"><i class="fas fa-external-link-alt"></i> ${p.link}</a>
+                    <div class="project-desc">${p.desc}</div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        document.getElementById('add-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            projects.push({
+                title: document.getElementById('p-title').value,
+                link: document.getElementById('p-link').value,
+                desc: document.getElementById('p-desc').value
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+            e.target.reset();
+            renderProjects();
+        });
+
+        window.deleteP = (i) => {
+            if (confirm("Delete this project?")) {
+                projects.splice(i, 1);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+                renderProjects();
+            }
+        };
+
+        renderProjects();
+    </script>
+</body>
+
+</html>
